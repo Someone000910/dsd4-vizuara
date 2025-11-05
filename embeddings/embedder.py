@@ -19,9 +19,11 @@ INDEX_DIR = SCRIPT_DIR
 # --- Load Models (Load once) ---
 print("Loading embedding models (this may take a moment)...")
 models = {
+    # KEEP: The standard, very lightweight and fast option.
+    "minilm": SentenceTransformer('all-MiniLM-L6-v2'), 
+    # KEEP: A high-performing, relatively small model.
     "bge": SentenceTransformer('BAAI/bge-small-en-v1.5'),
-    "minilm": SentenceTransformer('all-MiniLM-L6-v2'),
-    "e5": SentenceTransformer('intfloat/e5-large-v2') # <-- OUR NEW MODEL
+    # REMOVED: "e5": SentenceTransformer('intfloat/e5-large-v2') 
 }
 print("All models loaded.")
 
@@ -56,10 +58,12 @@ def main(chunk_file, model_name):
     # 3. Generate Embeddings
     all_embeddings = []
     
+    # Updated models check
     if model_name in models:
         all_embeddings = get_local_embeddings(texts, model_name)
     else:
-        print(f"Error: Unknown model '{model_name}'. Choose from: 'bge', 'minilm', 'e5'.")
+        # UPDATED ERROR MESSAGE
+        print(f"Error: Unknown model '{model_name}'. Choose from: 'bge', 'minilm'.")
         return
 
     # 4. Build FAISS Index
@@ -101,12 +105,12 @@ if __name__ == "__main__":
         type=str, 
         help="The chunk file to process (e.g., 'chunks_recursive.json')"
     )
-    # Updated the choices to our three free models
+    # Updated the choices to our two remaining models
     parser.add_argument(
         'model_name', 
         type=str, 
-        choices=['bge', 'minilm', 'e5'], 
-        help="The embedding model to use: 'bge', 'minilm', or 'e5'"
+        choices=['bge', 'minilm'], # UPDATED CHOICES
+        help="The embedding model to use: 'bge' or 'minilm'"
     )
     
     args = parser.parse_args()
