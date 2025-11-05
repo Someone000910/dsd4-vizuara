@@ -163,9 +163,11 @@ if SCRIPT_DIR == "": SCRIPT_DIR = "."
 EMBEDDING_DIR = os.path.join(SCRIPT_DIR, 'embeddings')
 CHUNK_DIR = os.path.join(SCRIPT_DIR, 'chunking')
 
-# --- Constants ---
-CHUNK_STRATEGIES = ["fixed", "recursive", "structural", "semantic", "llm"]
-EMBEDDING_MODELS = ["bge", "minilm", "e5"]
+# --- Constants (MODIFIED) ---
+# Only keeping 'fixed' and 'recursive' strategies
+CHUNK_STRATEGIES = ["fixed", "recursive"]
+# Only keeping 'bge' and 'minilm' models
+EMBEDDING_MODELS = ["bge", "minilm"]
 TOP_K = 3
 
 # --- Sidebar Configuration ---
@@ -177,6 +179,7 @@ with st.sidebar:
     selected_chunk_strategy = st.selectbox(
         "Select chunking method",
         options=CHUNK_STRATEGIES,
+        # Ensure index is valid for the new list, defaulting to 'recursive'
         index=CHUNK_STRATEGIES.index("recursive"),
         help="Choose how documents are split into chunks"
     )
@@ -185,18 +188,19 @@ with st.sidebar:
     selected_embedding_model = st.selectbox(
         "Select embedding model",
         options=EMBEDDING_MODELS,
+        # Ensure index is valid for the new list, defaulting to 'bge'
         index=EMBEDDING_MODELS.index("bge"),
         help="Choose the model for generating embeddings"
     )
     
     st.markdown("---")
     
-    # Model information
+    # Model information (MODIFIED)
     st.markdown("### 📋 Model Info")
     model_info = {
         "bge": "BAAI BGE Small (133M params)",
         "minilm": "MiniLM L6 v2 (22M params)",
-        "e5": "E5 Large v2 (335M params)"
+        # 'e5' is removed
     }
     st.info(f"**{selected_embedding_model.upper()}**: {model_info.get(selected_embedding_model, 'Unknown')}")
     
@@ -259,10 +263,9 @@ def load_embedding_model(model_name):
             model = SentenceTransformer('BAAI/bge-small-en-v1.5')
         elif model_name == "minilm":
             model = SentenceTransformer('all-MiniLM-L6-v2')
-        elif model_name == "e5":
-            model = SentenceTransformer('intfloat/e5-large-v2')
+        # Removed the 'e5' model loading block
         else:
-            raise ValueError(f"Unknown model name: {model_name}")
+            raise ValueError(f"Unknown model name: {model_name}. Must be one of: bge, minilm.")
         return model
     except Exception as e:
         st.error(f"⚠️ Error loading embedding model {model_name}: {e}")
@@ -338,7 +341,7 @@ def get_rag_response(user_query, _embedding_model, _faiss_index, _metadata_map):
         User Question: {user_query}
 
         Answer:"""
-    
+        
         response = llm_model.generate_content(prompt)
         llm_answer = response.text
         return llm_answer, retrieved_chunks
